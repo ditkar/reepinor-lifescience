@@ -6,20 +6,47 @@
   nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
   document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});
   document.getElementById('year').textContent=new Date().getFullYear();
-  const products = {
-    alfanorm: {name:'Alfanorm',formulation:'Alpha Keto Analogue Tablet',body:'Alfanorm is an alpha keto analogue formulation featured in Reepinor Lifescience’s nephrology portfolio. Please request the approved product literature from our team for complete information, including indications and usage.'},
-    prefiber: {name:'Prefiber',formulation:'Pre-Probiotics',body:'Prefiber is a pre- and probiotic formulation focused on gut microbiota support. Please contact our team for complete product information, including approved details and availability.'},
-    rerome: {name:'Rerome',formulation:'400 mg / 800 mg Tablets',body:'Rerome is a phosphate binder in our nephrology portfolio, available in the 400 mg and 800 mg tablet strengths listed on the company website. Please request approved product literature for prescribing information.'}
+  const cards=Array.from(document.querySelectorAll('.products .product'));
+  const filters=Array.from(document.querySelectorAll('[data-filter]'));
+  const toolbar=document.getElementById('catalogue-toolbar');
+  toolbar.hidden=false;
+  const applyFilter=family=>{
+    let shown=0;
+    cards.forEach(card=>{
+      const visible=family==='all'||card.dataset.family===family;
+      card.hidden=!visible;
+      if(visible)shown++;
+    });
+    filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.filter===family)));
+    document.getElementById('catalogue-count').textContent=shown+' '+(shown===1?'product':'products');
   };
+  filters.forEach(button=>button.addEventListener('click',()=>applyFilter(button.dataset.filter)));
   const dialog=document.getElementById('product-dialog');
+  const dialogPhoto=document.getElementById('dialog-photo');
+  const dialogImage=document.getElementById('dialog-image');
   let current=null;
-  document.querySelectorAll('[data-product]').forEach(button=>button.addEventListener('click',()=>{
-    current=products[button.dataset.product];
-    document.getElementById('dialog-title').textContent=current.name;
-    document.getElementById('dialog-formulation').textContent=current.formulation;
-    document.getElementById('dialog-body').textContent=current.body;
-    dialog.showModal();
-  }));
+  cards.forEach(card=>{
+    const button=card.querySelector('[data-product]');
+    button.addEventListener('click',()=>{
+      const image=card.querySelector('.product-photo img');
+      const pack=card.dataset.pack;
+      current={name:card.querySelector('h3').textContent,formulation:card.querySelector('.formulation').textContent};
+      document.getElementById('dialog-title').textContent=current.name;
+      document.getElementById('dialog-formulation').textContent=current.formulation;
+      document.getElementById('dialog-body').textContent=pack?'Pack size: '+pack+'.':'Contact our team for confirmed product packaging and information.';
+      dialogPhoto.hidden=!image;
+      if(image){
+        dialogImage.src=image.getAttribute('src');
+        dialogImage.alt=image.alt;
+        dialogPhoto.classList.toggle('tall',image.parentElement.classList.contains('tall'));
+      }else{
+        dialogImage.removeAttribute('src');
+        dialogImage.alt='';
+        dialogPhoto.classList.remove('tall');
+      }
+      dialog.showModal();
+    });
+  });
   document.querySelector('.close-dialog').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
   const form=document.getElementById('enquiry-form');

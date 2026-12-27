@@ -38,11 +38,11 @@
       if(image){
         dialogImage.src=image.getAttribute('src');
         dialogImage.alt=image.alt;
-        dialogPhoto.classList.toggle('tall',image.parentElement.classList.contains('tall'));
+        dialogPhoto.dataset.packKey=card.querySelector('.product-photo').dataset.packKey;
       }else{
         dialogImage.removeAttribute('src');
         dialogImage.alt='';
-        dialogPhoto.classList.remove('tall');
+        delete dialogPhoto.dataset.packKey;
       }
       dialog.showModal();
     });
